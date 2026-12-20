@@ -693,6 +693,55 @@ let currentScoreId = null;
 let currentName = 'PLAYER';
 try { leaderboard = rankScores(JSON.parse(localStorage.getItem(STORAGE.practice) || '[]'), 100); } catch {}
 try { currentName = cleanName(localStorage.getItem('startik-runner-name') || 'PLAYER'); } catch {}
+const ONLINE_PLAYER_KEY = 'startik-online-player-v1';
+const ONLINE_PENDING_KEY = 'startik-online-pending-v1';
+let onlinePlayerId = null;
+try {
+  onlinePlayerId = localStorage.getItem(ONLINE_PLAYER_KEY);
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(onlinePlayerId || '')) {
+    onlinePlayerId = crypto.randomUUID();
+    localStorage.setItem(ONLINE_PLAYER_KEY, onlinePlayerId);
+  }
+} catch { onlinePlayerId = null; }
+const online = { status: onlinePlayerId ? 'loading' : 'offline', entries: [], me: null, runId: null };
+async function onlineRequest(action, data = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(action ? '/api/leaderboard' : `/api/leaderboard?playerId=${encodeURIComponent(onlinePlayerId)}`, {
+      method: action ? 'POST' : 'GET',
+      headers: action ? { 'content-type': 'application/json' } : undefined,
+      body: action ? JSON.stringify({ action, playerId: onlinePlayerId, ...data }) : undefined,
+      signal: controller.signal,
+      cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok) throw Object.assign(new Error(result.error || 'Leaderboard unavailable'), { status: response.status });
+    return result;
+  } finally { clearTimeout(timeout); }
+}
+function applyOnline(result) {
+  if (!Array.isArray(result.entries) || !result.me || !Number.isInteger(result.me.remaining)) throw new Error('Invalid leaderboard');
+  online.status = 'ready';
+  online.entries = result.entries;
+  online.me = result.me;
+  if (state === 'result' && mode === 'cup') { renderLeaderboard(); updateResultActions(); }
+  refreshModeUI();
+}
+async function refreshOnline() {
+  if (!onlinePlayerId) return;
+  try {
+    applyOnline(await onlineRequest(null));
+    const pending = JSON.parse(localStorage.getItem(ONLINE_PENDING_KEY) || 'null');
+    if (pending?.playerId === onlinePlayerId) {
+      applyOnline(await onlineRequest('finish', pending));
+      localStorage.removeItem(ONLINE_PENDING_KEY);
+    }
+  } catch {
+    if (online.status === 'loading') online.status = 'offline';
+    refreshModeUI();
+  }
+}
 function storeLeaderboard() {
   try { localStorage.setItem(STORAGE.practice, JSON.stringify(leaderboard)); } catch {}
 }
@@ -705,24 +754,28 @@ function refreshModeUI() {
   ui.cupModeButton.disabled = cupBusy;
   ui.practiceModeButton.disabled = cupBusy;
   const rawName = ui.entryName.value.trim();
-  const remainingAttempts = rawName ? cupAttemptsLeft(cup, rawName) : MAX_ATTEMPTS;
-  ui.cupStatus.textContent = official ? (!cupStorageReady ? 'STORAGE UNAVAILABLE · USE PRACTICE' : rawName ? `${remainingAttempts} OF ${MAX_ATTEMPTS} RUNS LEFT · NO PAUSES` : 'ENTER YOUR NAME · 3 OFFICIAL RUNS · NO PAUSES') : 'UNLIMITED RUNS · LEARN THE COURSE';
+  const onlineReady = online.status === 'ready';
+  const remainingAttempts = onlineReady ? online.me.remaining : rawName ? cupAttemptsLeft(cup, rawName) : MAX_ATTEMPTS;
+  ui.cupStatus.textContent = official ? (online.status === 'loading' ? 'CONNECTING TO GLOBAL CUP' :
+    !onlineReady && !cupStorageReady ? 'STORAGE UNAVAILABLE · USE PRACTICE' :
+    rawName ? `${remainingAttempts} OF ${MAX_ATTEMPTS} RUNS LEFT · ${onlineReady ? 'GLOBAL CUP' : 'LOCAL CUP'}` :
+    `ENTER YOUR NAME · ${MAX_ATTEMPTS} OFFICIAL RUNS`) : 'UNLIMITED RUNS · LEARN THE COURSE';
   ui.startLabel.textContent = official ? 'START OFFICIAL RUN' : 'START PRACTICE';
-  ui.startButton.disabled = cupBusy || (official && (!cupStorageReady || (!!rawName && remainingAttempts === 0)));
+  ui.startButton.disabled = cupBusy || (official && (online.status === 'loading' || (!onlineReady && !cupStorageReady) || (!!rawName && remainingAttempts === 0)));
 }
 function renderLeaderboard() {
   ui.leaderboard.replaceChildren();
-  const allEntries = mode === 'cup' ? rankCup(cup) : rankScores(leaderboard, 100);
+  const allEntries = mode === 'cup' ? online.status === 'ready' ? online.entries : rankCup(cup) : rankScores(leaderboard, 100);
   const entries = allEntries.slice(0, 10).map((entry, index) => ({ entry, rank: index + 1 }));
   if (mode === 'cup') {
     const ownIndex = allEntries.findIndex(entry => entry.id === currentScoreId);
     if (ownIndex >= 10) entries.unshift({ entry: allEntries[ownIndex], rank: ownIndex + 1 });
   }
   ui.leaderboardTitle.textContent = mode === 'cup' ? 'Cup standings' : 'Practice records';
-  ui.leaderboardScope.textContent = 'This device';
+  ui.leaderboardScope.textContent = mode === 'cup' && online.status === 'ready' ? 'Global' : 'This device';
   for (const { entry, rank } of entries) {
     const row = document.createElement('li');
-    if (entry.id === currentScoreId) row.classList.add('current');
+    if (entry.id === currentScoreId || entry.isYou) row.classList.add('current');
     const place = document.createElement('span'); place.textContent = String(rank).padStart(2, '0');
     const name = document.createElement('strong'); name.textContent = entry.name;
     const coins = document.createElement('span'); coins.className = 'score'; coins.textContent = `${pointsForCoins(entry.coins)} P`;
@@ -741,6 +794,24 @@ function recordScore() {
   const result = { distance, coins: collected };
   ui.playerName.value = currentName;
   if (mode === 'cup') {
+    if (online.status === 'ready' && online.runId) {
+      const runId = online.runId;
+      online.runId = null;
+      const pending = { playerId: onlinePlayerId, runId, distance: Math.floor(distance), coins: collected };
+      try { localStorage.setItem(ONLINE_PENDING_KEY, JSON.stringify(pending)); } catch {}
+      cupBusy = true;
+      renderLeaderboard();
+      onlineRequest('finish', pending).then(result => {
+        applyOnline(result);
+        cupSaveFailed = false;
+        try { localStorage.removeItem(ONLINE_PENDING_KEY); } catch {}
+      }).catch(() => { cupSaveFailed = true; }).finally(() => {
+        cupBusy = false;
+        if (state === 'result' && mode === 'cup') { renderLeaderboard(); updateResultActions(); }
+        refreshModeUI();
+      });
+      return;
+    }
     const name = currentName;
     const index = officialIndex;
     officialIndex = -1;
@@ -975,7 +1046,7 @@ function updateHud() {
 function start() {
   if (cupBusy || (state !== 'menu' && state !== 'result')) return;
   const enteredName = ui.entryName.value.trim();
-  if (mode === 'cup' && !cupStorageReady) { refreshModeUI(); return; }
+  if (mode === 'cup' && (online.status === 'loading' || (online.status !== 'ready' && !cupStorageReady))) { refreshModeUI(); return; }
   if (mode === 'cup' && !enteredName) {
     ui.cupStatus.textContent = 'ENTER A NAME TO START YOUR OFFICIAL RUN';
     ui.entryName.focus();
@@ -985,6 +1056,23 @@ function start() {
   primeCoinAudio();
   startMusic();
   if (mode === 'cup') {
+    if (online.status === 'ready') {
+      cupBusy = true;
+      refreshModeUI();
+      onlineRequest('start', { name }).then(reserved => {
+        applyOnline(reserved);
+        online.runId = reserved.runId;
+        cupBusy = false;
+        startRun(name, reserved.index);
+        if (document.hidden || !document.hasFocus()) finish('interrupted');
+      }).catch(error => {
+        cupBusy = false;
+        refreshOnline();
+        ui.cupStatus.textContent = error.status === 409 ? 'NO OFFICIAL RUNS LEFT' : 'CONNECTION LOST · TRY AGAIN';
+        if (state === 'result') updateResultActions();
+      });
+      return;
+    }
     cupBusy = true;
     refreshModeUI();
     if (state === 'result') updateResultActions();
@@ -1033,6 +1121,10 @@ function startRun(name, index) {
   positionWorld();
   animateCharacter();
   updateCamera(0);
+  // Starting a run builds the course synchronously. Do not replay that time as
+  // dozens of simulation ticks on the first frame of the camera orbit.
+  frameTime = performance.now();
+  accumulator = 0;
 }
 function finish(reason) {
   if (state !== 'running' && state !== 'paused' && state !== 'quiz' && state !== 'falling' &&
@@ -1092,15 +1184,15 @@ function finish(reason) {
 }
 function updateResultActions() {
   const official = mode === 'cup';
-  const cupBest = cupPlayer(cup, currentName)?.attempts.filter(run => !run.pending).sort(compareRuns)[0];
+  const cupBest = online.status === 'ready' ? online.me.best : cupPlayer(cup, currentName)?.attempts.filter(run => !run.pending).sort(compareRuns)[0];
   ui.bestLabel.textContent = official ? 'CUP BEST' : 'PERSONAL BEST';
   ui.best.textContent = `${official ? pointsForCoins(cupBest?.coins) : best} P`;
   ui.nameRow.hidden = official;
-  const remaining = cupAttemptsLeft(cup, currentName);
+  const remaining = online.status === 'ready' ? online.me.remaining : cupAttemptsLeft(cup, currentName);
   ui.attemptStatus.textContent = official ? `${MAX_ATTEMPTS - remaining}/${MAX_ATTEMPTS} OFFICIAL RUNS USED · ${remaining} LEFT` : 'PRACTICE RUN · UNLIMITED RETRIES';
   if (official && cupBusy) ui.attemptStatus.textContent = 'UPDATING OFFICIAL ATTEMPTS';
-  if (official && cupSaveFailed) ui.attemptStatus.textContent = 'SAVE FAILED · CHECK BROWSER STORAGE BEFORE THE NEXT RUN';
-  ui.restartButton.disabled = cupBusy || (official && (!cupStorageReady || remaining === 0));
+  if (official && cupSaveFailed) ui.attemptStatus.textContent = online.status === 'ready' ? 'GLOBAL SAVE FAILED · RELOAD TO RETRY' : 'SAVE FAILED · CHECK BROWSER STORAGE BEFORE THE NEXT RUN';
+  ui.restartButton.disabled = cupBusy || (official && (cupSaveFailed || (online.status !== 'ready' && !cupStorageReady) || remaining === 0));
   ui.homeButton.disabled = cupBusy;
   ui.restartLabel.textContent = official ? (remaining ? 'NEXT ATTEMPT' : 'CUP COMPLETE') : 'TRY AGAIN';
 }
@@ -2039,12 +2131,19 @@ function frame(now) {
   redraw = false;
   const dt = Math.min(0.25, Math.max(0, (now - frameTime) / 1000));
   frameTime = now;
-  accumulator += dt;
-  let steps = 0;
-  while (accumulator >= FIXED_STEP && steps < 30) {
-    update(FIXED_STEP);
-    accumulator -= FIXED_STEP;
-    steps++;
+  if (state === 'intro' || state === 'menu') {
+    // The orbit is visual only. One clamped update per rendered frame avoids
+    // 30 expensive world updates after a slow shader compilation or tab wake.
+    accumulator = 0;
+    update(Math.min(dt, 1 / 30));
+  } else {
+    accumulator += dt;
+    let steps = 0;
+    while (accumulator >= FIXED_STEP && steps < 30) {
+      update(FIXED_STEP);
+      accumulator -= FIXED_STEP;
+      steps++;
+    }
   }
   const introAmount = state === 'menu' ? 1 : state === 'intro' && !reducedMotion
     ? 1 - smooth(clamp((introTime - 1.1) / 2.4, 0, 1))
@@ -2226,6 +2325,7 @@ camera.position.copy(frontPosition);
 camera.lookAt(frontTarget);
 ui.entryName.value = currentName === 'PLAYER' ? '' : currentName;
 refreshModeUI();
+void refreshOnline();
 positionWorld();
 animateCharacter();
 requestAnimationFrame(frame);
