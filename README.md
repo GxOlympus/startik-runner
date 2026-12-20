@@ -19,6 +19,29 @@ Open `dist/index.html` in a browser with WebGL. The generated `dist/` folder is 
 
 The GitHub workflow runs these checks on pushes and pull requests.
 
+## Cloudflare Pages and global standings
+
+Connect this repository to Cloudflare Pages with `npm run build` as the build command,
+`dist` as the output directory, and `NODE_VERSION=24`. The game loads the shared Cup
+standings from `/api/leaderboard` when the database is configured. Practice records
+stay on the current device.
+
+To enable the shared Cup:
+
+1. In Cloudflare, create a D1 database named `startik-runner-leaderboard`.
+2. In its Console, run the SQL in `migrations/0001_leaderboard.sql`.
+3. In **Workers & Pages → startik-runner → Settings → Bindings**, add a **D1 database**
+   binding named exactly `DB` and select that database.
+4. Redeploy the Pages project. Open `/api/leaderboard` on its live domain to check
+   that it returns JSON containing `entries` and `me`.
+
+An official run reserves one of three attempts when it starts. Completed runs are
+saved in D1 and ranked by coins, then distance. A failed submission is retained in
+the browser and retried on the next visit. The player ID is anonymous and stored
+in that browser; clearing its storage creates a new ID. Basic server checks reject
+impossible totals, but a competitive tournament needs account verification and
+server replay validation before scores can be treated as cheat resistant.
+
 ## Controls
 
 - `A` and `D` or Left and Right steer. `W`, Up or Space jumps. Hold `S` or Down to slide.
