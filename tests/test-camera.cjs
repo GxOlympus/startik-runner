@@ -163,6 +163,7 @@ const ui = new Proxy({}, {
 const character = { root: new THREE.Group(), shadow: new THREE.Group() };
 Object.assign(context, {
   ui, character, mode: 'practice', currentName: 'GX', localStorage: { setItem: noop },
+  online: { status: 'offline', me: null, runId: null }, performance: { now: () => 0 }, frameTime: 0,
   STORAGE: { best: 'best' }, cupPlayer: () => null, cupAttemptsLeft: () => 3, MAX_ATTEMPTS: 3,
   cup: {}, cupBusy: false, cupSaveFailed: false, compareRuns: noop, pointsForCoins: coins => coins * 10,
   cleanName: name => name, recordScore: noop, refreshModeUI: noop, tone: noop, primeCoinAudio: noop, startMusic: noop, setTimeout: noop,

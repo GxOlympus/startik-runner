@@ -18,6 +18,7 @@ const doc = { hidden: false, hasFocus: () => true };
 
 const context = vm.createContext({
   ui, document: doc, mode: 'cup', state: 'menu',
+  online: { status: 'offline', me: null, runId: null }, performance: { now: () => 0 }, frameTime: 0, accumulator: 0,
   cup: cupStore.read(), cupStore, cupBusy: false, cupSaveFailed: false, cupStorageReady: true,
   beginCupRun, completeCupRun, cupAttemptsLeft, cupPlayer, playerKey, MAX_ATTEMPTS: 3,
   compareRuns: (a, b) => b.coins - a.coins || b.distance - a.distance,
