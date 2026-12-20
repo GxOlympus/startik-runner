@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>STARTIK RUNNER</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="menu.css">
+  <link rel="stylesheet" href="result.css">
+  <link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="scene" aria-label="Startik Runner 3D game"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="wordmark">
+        <img id="startikLogo" width="132" height="44" alt="Startik">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-button" id="musicButton" type="button" aria-label="Background music" aria-pressed="true" title="Mute music">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/><path class="music-slash" d="m3 3 18 18"/></svg>
+        </button>
+        <button class="icon-button" id="soundButton" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-wave" d="M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/></svg></button>
+        <button class="icon-button" id="pauseButton" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
+      </div>
+    </header>
+    <section class="hud" id="hud" aria-label="Game score" hidden>
+      <div class="hud-stat"><span>POINTS</span><strong id="pointCount">000</strong></div><div class="hud-rule"></div>
+      <div class="hud-stat"><span>COINS</span><strong id="coinCount">00</strong></div><div class="hud-rule"></div>
+      <div class="hud-stat"><span>DISTANCE</span><strong><span id="distanceCount">000</span><small> M</small></strong></div>
+      <div class="hud-rule"></div><div class="hud-stat"><span>MODE</span><strong class="hud-mode" id="attemptHud">CUP 1/3</strong></div>
+    </section>
+    <div class="checkpoint-hud" id="checkpointHud" hidden>QUESTION POINT <strong id="checkpointDistance">0 M</strong></div>
+    <div id="bonusHud" class="bonus-hud" aria-label="Active bonuses" hidden></div>
+    <div id="bonusToast" class="bonus-toast" role="status" hidden></div>
+    <aside class="trial-hud" id="trialHud" role="status" hidden>
+      <kbd id="trialKey"></kbd>
+      <div><strong id="trialName"></strong><span id="trialAction"></span></div>
+    </aside>
+    <section class="menu screen" id="menu" aria-labelledby="heroTitle">
+      <div class="menu-copy">
+        <h1 id="heroTitle">Startik <span>Runner</span></h1>
+        <p>Run, jump and fly across the sky.</p>
+        <div class="mode-switch" aria-label="Game mode"><button id="cupModeButton" class="active" type="button" aria-pressed="true">TOURNAMENT</button><button id="practiceModeButton" type="button" aria-pressed="false">PRACTICE</button></div>
+        <div class="entry-panel"><input id="entryName" maxlength="14" placeholder="Your name" aria-label="Player name" autocomplete="nickname" spellcheck="false"><span id="cupStatus">3 OFFICIAL RUNS · SAME COURSE</span></div>
+        <button class="primary-button" id="startButton"><span id="startLabel">START OFFICIAL RUN</span><span class="button-arrow">→</span></button>
+        <div class="controls-line"><span>A / D &nbsp; Steer</span><span>W &nbsp; Jump</span><span>S &nbsp; Slide</span><span class="touch-hint">Drag to steer · swipe up to jump or down to slide</span></div>
+        <a class="creator-credit" href="https://x.com/GxOlympus" target="_blank" rel="noopener noreferrer" aria-label="Game by GX. Open GX’s profile on X">
+          <img src="assets/gx-creator.png" width="34" height="34" alt="">
+          <span>Game by <strong>GX</strong></span><span class="creator-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <div class="intro-label" id="introLabel" hidden>Meet Startik.</div>
+    <div class="game-tip" id="gameTip" hidden><span>A / D</span> STEER <span>W</span> JUMP <span>S</span> SLIDE</div>
+    <div id="flightReadout" class="flight-readout" hidden></div>
+    <div class="zipline-prompt" id="ziplinePrompt" role="status" hidden>
+      <div><strong>Zipline</strong><span id="ziplinePromptText">Move to the center and get ready to grab</span></div>
+      <kbd class="zip-key">W / Space</kbd><kbd class="zip-touch" aria-label="Jump button">↑</kbd>
+    </div>
+    <div class="grip-hud" id="gripHud" hidden>
+      <div class="grip-meter" id="gripMeter" role="progressbar" aria-label="Zipline grip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74">
+        <div><strong id="gripValue">74</strong><span>GRIP</span></div>
+      </div>
+      <div class="grip-instruction">
+        <strong class="zip-key">Tap <kbd>W</kbd> or <kbd>Space</kbd> repeatedly</strong>
+        <strong class="zip-touch">Tap to keep holding</strong>
+        <span>Stay above the red mark</span>
+        <button type="button" id="gripTap">Tap to hold</button>
+      </div>
+    </div>
+    <div class="touch-controls" id="touchControls" hidden><button id="leftButton" aria-label="Move left">←</button><button id="slideButton" aria-label="Slide">↓</button><button id="jumpButton" aria-label="Jump">↑</button><div id="flightControls" class="flight-controls" hidden><button id="climbButton" aria-label="Climb">↑</button><button id="descendButton" aria-label="Descend">↓</button></div><button id="rightButton" aria-label="Move right">→</button></div>
+    <section class="quiz-screen screen" id="quizScreen" hidden aria-labelledby="quizQuestion">
+      <div class="quiz-station">
+        <div class="quiz-station-top">
+          <div class="quiz-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="41" y="3" width="18" height="18" transform="rotate(45 50 12)"/><rect x="68" y="15" width="18" height="18"/><rect x="79" y="41" width="18" height="18" transform="rotate(45 88 50)"/><rect x="68" y="67" width="18" height="18"/><rect x="41" y="79" width="18" height="18" transform="rotate(45 50 88)"/><rect x="14" y="67" width="18" height="18"/><rect x="3" y="41" width="18" height="18" transform="rotate(45 12 50)"/><rect x="14" y="15" width="18" height="18"/></svg><span>Startale <strong>App</strong></span></div>
+          <span id="quizNumber">01</span>
+        </div>
+        <div class="quiz-body" id="quizBody">
+          <div class="quiz-display">
+            <div class="quiz-prompt">
+              <div class="quiz-kicker">QUESTION POINT</div>
+              <h2 id="quizQuestion"></h2>
+            </div>
+            <figure class="quiz-media" id="quizMedia" hidden>
+              <div class="quiz-image-window"><img id="quizImage" decoding="async" alt=""></div>
+            </figure>
+            <div class="quiz-response">
+              <div class="quiz-answers" id="quizAnswers"></div>
+              <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="result screen" id="result" hidden aria-labelledby="resultTitle">
+      <div class="result-card">
+        <div class="result-summary">
+          <header class="result-heading">
+            <div class="eyebrow" id="resultEyebrow">RUN COMPLETE</div>
+            <h2 id="resultTitle">Run complete.</h2>
+            <p id="resultDescription"></p>
+          </header>
+          <div class="result-total"><strong id="resultPoints">0</strong><span>POINTS</span></div>
+          <dl class="result-stats">
+            <div><dt>COINS</dt><dd id="resultCoins">0</dd></div>
+            <div><dt>DISTANCE</dt><dd id="resultDistance">0 m</dd></div>
+            <div><dt id="bestLabel">YOUR BEST</dt><dd id="bestScore">0 P</dd></div>
+          </dl>
+          <p class="attempt-status" id="attemptStatus"></p>
+          <div class="result-actions">
+            <button type="button" class="primary-button" id="restartButton"><span id="restartLabel">NEXT ATTEMPT</span><span class="button-arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="text-button" id="homeButton">Back to start</button>
+          </div>
+        </div>
+        <section class="leaderboard" aria-labelledby="leaderboardTitle">
+          <div class="leaderboard-head"><h3 id="leaderboardTitle">Cup standings</h3><span id="leaderboardScope">This device</span></div>
+          <ol id="leaderboardList"></ol>
+          <div class="name-row" id="nameRow">
+            <input id="playerName" maxlength="14" value="PLAYER" aria-label="Your leaderboard name" autocomplete="off" spellcheck="false">
+            <button id="saveNameButton" type="button">Set name</button>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="pause-screen screen" id="pauseScreen" hidden aria-labelledby="pauseTitle"><div class="pause-card"><span class="eyebrow">TAKE A BREATH</span><h2 id="pauseTitle">Exhale.</h2><p>The track can wait.</p><button class="primary-button" id="resumeButton"><span>KEEP RUNNING</span><span class="button-arrow">↗</span></button><button class="text-button" id="exitButton">END RUN</button></div></section>
+    <div class="impact" id="impact"></div>
+    <div class="webgl-error" id="webglError" role="alert" hidden>This game needs WebGL. Open it in a current version of Chrome or Edge.</div>
+  </main>
+  <audio id="backgroundMusic" src="assets/background-music-boosted.mp3" preload="metadata" loop></audio>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{font-family:"DM Sans",Arial,sans-serif;color:#142323;background:#e8f0eb;font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid #d5a63e;outline-offset:4px}[hidden]{display:none!important}
+.game-shell{position:relative;width:100%;height:100dvh;min-height:450px;overflow:hidden;isolation:isolate}#scene{position:absolute;inset:0;display:block;width:100%;height:100%}.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(57,89,74,.11) 100%);z-index:1}
+.topbar{position:absolute;z-index:20;top:0;left:0;right:0;height:88px;padding:0 clamp(24px,4.7vw,74px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}.topbar>*{pointer-events:auto}.wordmark{display:flex;align-items:center;gap:12px;font:700 18px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.07em}.wordmark-light{font-weight:500;opacity:.43}.topbar-right{display:flex;align-items:center;gap:9px}.icon-button{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(20,35,35,.12);border-radius:50%;color:#142323;background:rgba(255,255,255,.65);backdrop-filter:blur(16px)}.icon-button svg{width:18px;height:18px}.icon-button:hover{background:#fff}.icon-button.muted .sound-wave{display:none}
+.screen{position:absolute;z-index:10;inset:0}.menu{pointer-events:none;background:linear-gradient(90deg,rgba(235,244,238,.98) 0%,rgba(235,244,238,.92) 28%,rgba(235,244,238,.38) 57%,transparent 82%)}.menu button{pointer-events:auto}.menu-copy{position:absolute;z-index:2;left:clamp(24px,7vw,118px);top:50%;transform:translateY(-42%);max-width:680px}.eyebrow{display:flex;align-items:center;gap:12px;font:700 10px/1.2 "Space Grotesk",Arial,sans-serif;letter-spacing:.19em;color:#61716d}.eyebrow-line{width:27px;height:1px;background:#a67626}.menu h1,.result h2,.pause-card h2{margin:25px 0 22px;font:700 clamp(59px,7vw,108px)/.93 "Space Grotesk",Arial,sans-serif;letter-spacing:-.095em;color:#142323}.menu h1 em{font-weight:500;font-style:normal;color:#ac852e}.menu-copy p,.result-card p,.pause-card p{max-width:390px;color:#62736d;font-size:16px;line-height:1.55;margin:0 0 32px}.primary-button{display:inline-flex;align-items:center;justify-content:space-between;gap:38px;min-width:237px;height:58px;padding:0 16px 0 23px;border:1px solid #152323;border-radius:5px;background:#152323;color:#fff;box-shadow:0 12px 28px rgba(20,35,35,.12);font:700 11px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:.12em;transition:transform .2s,box-shadow .2s,background .2s}.primary-button:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(20,35,35,.2);background:#263a39}.button-arrow{font:400 25px/1 "DM Sans",Arial,sans-serif;letter-spacing:0}.controls-line{display:flex;align-items:center;gap:6px;margin-top:27px;color:#6b7b76}.keycap{min-width:25px;height:25px;padding:0 5px;display:inline-grid;place-items:center;border:1px solid #bdcbc5;border-bottom-width:2px;border-radius:4px;background:rgba(255,255,255,.5);font:700 11px "Space Grotesk",Arial,sans-serif}.controls-description{font-size:11px;margin-left:10px}.menu-bottom{position:absolute;left:clamp(24px,4.7vw,74px);right:clamp(24px,4.7vw,74px);bottom:30px;display:flex;justify-content:space-between;color:#869791;font:700 10px "Space Grotesk",Arial,sans-serif;letter-spacing:.15em}
+.hud{position:absolute;z-index:5;top:112px;left:clamp(24px,4.7vw,74px);display:flex;align-items:center;gap:28px;padding:17px 23px;border:1px solid rgba(255,255,255,.75);border-radius:7px;background:rgba(247,251,248,.79);backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(25,61,51,.06)}.hud-stat{display:flex;flex-direction:column;gap:5px;min-width:74px}.hud-stat>span{font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.16em;color:#84938d}.hud-stat strong{font:700 25px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.06em}.hud-stat small{font-size:14px}.hud-rule{width:1px;height:34px;background:#d3dfd8}.intro-label{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#152323;text-shadow:0 3px 20px #fff;font:700 clamp(15px,3vw,34px)/1.1 "Space Grotesk",Arial,sans-serif;letter-spacing:.33em;animation:introPulse 1.6s ease both}.intro-label span{display:block}.intro-label span+span{font-size:.38em;letter-spacing:.5em;margin-top:12px;color:#a87826}.game-tip{position:absolute;z-index:5;left:50%;bottom:32px;transform:translateX(-50%);white-space:nowrap;color:#52655e;font:700 11px "Space Grotesk",Arial,sans-serif;letter-spacing:.18em;text-shadow:0 1px 5px white;transition:opacity .5s}.game-tip span{padding:0 12px;font-size:19px;vertical-align:-2px}.touch-controls{position:absolute;z-index:6;left:0;right:0;bottom:22px;display:flex;justify-content:space-between;gap:20px;padding:0 25px;pointer-events:none}.touch-controls button{pointer-events:auto;width:68px;height:68px;border:1px solid rgba(31,50,45,.18);border-radius:50%;background:rgba(255,255,255,.76);backdrop-filter:blur(12px);font-size:29px;color:#172826}.touch-controls #jumpButton{margin:auto}
+.result,.pause-screen{display:grid;place-items:center;background:rgba(232,242,237,.68);backdrop-filter:blur(18px)}.result-card,.pause-card{width:min(560px,calc(100% - 36px));padding:clamp(27px,4.5vw,58px);border:1px solid rgba(255,255,255,.84);border-radius:8px;background:rgba(249,252,250,.94);box-shadow:0 24px 80px rgba(40,70,60,.11)}.result h2,.pause-card h2{font-size:clamp(50px,5vw,72px);margin:23px 0 13px}.result-card p,.pause-card p{margin-bottom:31px}.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:23px 0 30px;border-top:1px solid #dbe5df}.result-stats div{display:flex;flex-direction:column;gap:8px}.result-stats span{font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.11em;color:#83928c}.result-stats strong{font:700 28px "Space Grotesk",Arial,sans-serif;letter-spacing:-.06em}.text-button{display:block;margin-top:15px;padding:8px 0;border:0;background:transparent;color:#7a8a83;font:700 10px "Space Grotesk",Arial,sans-serif;letter-spacing:.15em}.text-button:hover{color:#172826}.pause-card .eyebrow{color:#9e7b36}.impact{pointer-events:none;position:absolute;z-index:7;inset:0;background:rgba(255,211,113,.24);opacity:0;transition:opacity .18s}.impact.active{opacity:1}.webgl-error{position:absolute;z-index:30;inset:0;display:grid;place-items:center;padding:30px;background:#e8f0eb;text-align:center;font-size:18px}
+@keyframes introPulse{0%{opacity:0;transform:translate(-50%,-45%) scale(.95)}30%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-54%) scale(1.05)}}
+@media(max-width:900px){.menu{background:linear-gradient(90deg,rgba(235,244,238,.99),rgba(235,244,238,.84) 57%,rgba(235,244,238,.1))}.menu h1{font-size:clamp(55px,9vw,85px)}}
+@media(max-width:620px){.topbar{height:72px;padding:0 20px}.wordmark{font-size:15px}.menu-copy{left:25px;right:22px;top:46%;transform:translateY(-38%)}.menu h1{font-size:clamp(52px,13vw,74px);margin:18px 0}.menu-copy p{font-size:14px;max-width:310px}.menu{background:linear-gradient(90deg,rgba(235,244,238,.97),rgba(235,244,238,.71))}.controls-line{flex-wrap:wrap;margin-top:21px}.controls-description{margin-left:5px}.menu-bottom{left:25px;right:25px;font-size:8px}.menu-bottom span:last-child{display:none}.hud{top:86px;left:16px;right:16px;justify-content:space-between;gap:10px;padding:12px 13px}.hud-stat{min-width:50px}.hud-stat strong{font-size:21px}.hud-stat>span{font-size:8px}.game-tip{bottom:111px;font-size:9px}.result-card,.pause-card{padding:30px}.result-stats strong{font-size:23px}}
+@media(pointer:fine){.touch-controls{display:none!important}}@media(prefers-reduced-motion:reduce){.primary-button{transition:none}}[hidden]{display:none!important}
+
+/* A procedural Startale-inspired spectrum keeps the world pearl white. */
+.game-shell{background:#fcfffd}
+.game-shell::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 0% 6%,rgba(255,125,167,.52),transparent 31%),radial-gradient(ellipse at 25% 0%,rgba(211,174,255,.4),transparent 32%),radial-gradient(ellipse at 73% 0%,rgba(112,222,255,.43),transparent 34%),radial-gradient(ellipse at 100% 8%,rgba(112,245,180,.46),transparent 32%),radial-gradient(ellipse at 0% 54%,rgba(255,140,183,.22),transparent 27%),radial-gradient(ellipse at 100% 56%,rgba(97,231,207,.2),transparent 29%);filter:saturate(1.13)}
+#scene{z-index:1}.vignette{z-index:2;background:radial-gradient(ellipse at 0% 55%,rgba(255,152,188,.12),transparent 27%),radial-gradient(ellipse at 100% 55%,rgba(94,235,220,.13),transparent 31%)}
+#scene,.touch-controls button{touch-action:none}
+.menu{background:linear-gradient(90deg,rgba(252,255,253,.97) 0%,rgba(252,255,253,.89) 29%,rgba(252,255,253,.25) 57%,transparent 76%)}
+.menu-copy{max-width:660px}.menu h1{font-size:clamp(54px,6.1vw,92px)}.menu h1 em{color:#9e6d9f}
+@media(max-width:900px){.menu{background:linear-gradient(90deg,rgba(252,255,253,.98),rgba(252,255,253,.8) 56%,rgba(252,255,253,.16))}.menu h1{font-size:clamp(53px,8.5vw,78px)}}
+@media(max-width:620px){.menu{background:linear-gradient(90deg,rgba(252,255,253,.95),rgba(252,255,253,.64))}.menu h1{font-size:clamp(49px,12vw,68px)}.game-tip{bottom:188px}}
+[hidden]{display:none!important}
+
+/* The route floats in a continuous sky; no horizon plane or hard color seam. */
+.game-shell{background:linear-gradient(180deg,#faf9ff 0%,#edf6f9 43%,#d7e9f1 100%)}
+.game-shell::before{background:radial-gradient(ellipse at -8% 8%,rgba(255,154,193,.47),transparent 34%),radial-gradient(ellipse at 29% -10%,rgba(205,180,255,.35),transparent 34%),radial-gradient(ellipse at 78% -8%,rgba(128,221,248,.4),transparent 37%),radial-gradient(ellipse at 109% 20%,rgba(120,240,195,.4),transparent 34%),radial-gradient(ellipse at 0% 80%,rgba(224,175,229,.25),transparent 42%),radial-gradient(ellipse at 100% 77%,rgba(108,210,226,.31),transparent 43%)}
+
+.result-card{width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflow-y:auto;padding:clamp(24px,3vw,38px)}
+.result h2{font-size:clamp(44px,5vw,64px);margin:18px 0 10px}.result-card p{margin-bottom:20px}.result-stats{padding:18px 0 20px}
+.leaderboard{border-top:1px solid #dbe5df;padding-top:18px;margin-bottom:20px}.leaderboard-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.leaderboard h3{margin:0;font:700 12px "Space Grotesk",Arial,sans-serif;letter-spacing:.13em}.leaderboard-head span{font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.12em;color:#84938d}
+.leaderboard ol{list-style:none;padding:0;margin:9px 0 14px;max-height:168px;overflow:auto}.leaderboard li{display:grid;grid-template-columns:26px minmax(0,1fr) 74px 76px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid rgba(29,49,44,.09);font:600 12px "Space Grotesk",Arial,sans-serif}.leaderboard li.current{color:#8f4d75;background:rgba(247,220,236,.28)}.leaderboard li.empty{display:block;color:#9aaba3}.leaderboard li span:first-child{color:#9aaba3}.leaderboard li strong{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leaderboard li .score{text-align:right}.leaderboard li .metres{text-align:right;color:#7a8a83}
+.name-row{display:flex;gap:8px}.name-row input{min-width:0;flex:1;height:39px;padding:0 12px;border:1px solid #cad9d2;border-radius:4px;background:#fff;color:#172826;font:700 12px "Space Grotesk",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}.name-row button{padding:0 14px;border:1px solid #192c29;border-radius:4px;background:#192c29;color:#fff;font:700 10px "Space Grotesk",Arial,sans-serif;letter-spacing:.1em}
+@media(max-width:620px){.result-card{padding:24px}.result h2{font-size:44px}.leaderboard li{grid-template-columns:21px minmax(0,1fr) 48px 55px;font-size:10px}.name-row button{padding:0 9px;font-size:9px}}
+
+.mode-switch{display:inline-flex;gap:3px;padding:4px;margin:0 0 15px;border:1px solid #d5dfda;border-radius:6px;background:rgba(255,255,255,.72)}
+.mode-switch button{height:34px;padding:0 15px;border:0;border-radius:3px;background:transparent;color:#73837b;font:700 10px "Space Grotesk",Arial,sans-serif;letter-spacing:.11em;transition:background .18s,color .18s}
+.mode-switch button.active{background:#192d2a;color:#fff;box-shadow:0 3px 8px rgba(24,44,41,.12)}
+.entry-panel{display:flex;align-items:center;gap:13px;margin:0 0 17px}.entry-panel input{pointer-events:auto;width:181px;height:40px;padding:0 12px;border:1px solid #c8d8d0;border-radius:4px;background:rgba(255,255,255,.9);outline:none;color:#172826;font:700 11px "Space Grotesk",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}.entry-panel input:focus{border-color:#9570a2;box-shadow:0 0 0 3px rgba(196,156,215,.15)}.entry-panel span{max-width:180px;color:#7a8b83;font:700 9px/1.45 "Space Grotesk",Arial,sans-serif;letter-spacing:.12em}
+.primary-button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}.hud .hud-mode{font-size:12px;letter-spacing:.07em;white-space:nowrap}
+@media(max-width:900px){.menu-copy{max-width:550px}.menu h1{margin:18px 0 17px}.menu-copy p{margin-bottom:20px}}
+@media(max-width:620px){.menu{overflow-y:auto;pointer-events:auto}.menu-copy{position:relative;left:auto;right:auto;top:auto;transform:none;padding:92px 24px 80px;max-width:none}.menu h1{font-size:clamp(48px,12vw,66px);margin:14px 0}.menu-copy p{font-size:13px;line-height:1.42;margin-bottom:16px}.mode-switch{margin-bottom:12px}.mode-switch button{font-size:9px;padding:0 12px}.entry-panel{gap:8px;margin-bottom:13px}.entry-panel input{width:150px}.entry-panel span{font-size:8px}.menu-bottom{display:none}.hud .hud-mode{font-size:10px}.hud{gap:6px}.hud-stat{min-width:42px}}
+@media(max-height:680px) and (min-width:621px){.menu{overflow-y:auto;pointer-events:auto}.menu-copy{position:relative;top:auto;left:auto;transform:none;padding:102px 0 80px;margin-left:clamp(24px,7vw,118px)}.menu-bottom{display:none}}
+
+/* Startale App inspired access terminal: pearl surface, restrained type and spectral light. */
+.quiz-screen{z-index:12;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden;padding:0 clamp(18px,4vw,64px) clamp(18px,4vh,42px);background:linear-gradient(180deg,rgba(248,251,249,.03) 0%,rgba(247,251,249,.12) 36%,rgba(225,237,232,.62) 100%)}
+.quiz-atmosphere{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 2% 72%,rgba(248,145,185,.19),transparent 30%),radial-gradient(ellipse at 99% 62%,rgba(98,220,239,.2),transparent 29%)}
+.quiz-station{position:relative;width:min(820px,66vw);max-height:min(78dvh,680px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:24px;background:#fcfdfb;box-shadow:0 0 0 1px rgba(27,48,42,.08),0 25px 85px rgba(42,72,65,.2),0 4px 16px rgba(56,83,77,.09);animation:terminalArrive .45s cubic-bezier(.16,1,.3,1) both}
+.quiz-station::before{content:"";position:absolute;inset:0 0 auto;height:3px;z-index:2;background:linear-gradient(90deg,#f9a2c7,#ded1fb 29%,#fafcfb 50%,#a7dffa 72%,#92ebcd)}
+.quiz-station-top{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:65px;padding:0 28px;border-bottom:1px solid #e8ede9;background:rgba(255,255,255,.78)}
+.quiz-brand{display:flex;align-items:center;gap:11px;white-space:nowrap;color:#151c1c;font:500 20px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.07em}.quiz-brand svg{width:26px;height:26px;fill:#14191a;flex:none}.quiz-brand strong{font-weight:700}
+.quiz-top-right{display:flex;align-items:center;gap:22px}.quiz-top-right>#quizNumber{color:#87938f;font:700 10px "Space Grotesk",Arial,sans-serif;letter-spacing:.13em;white-space:nowrap}.quiz-time{display:flex;align-items:baseline;gap:8px;padding-left:22px;border-left:1px solid #e1e9e4}.quiz-time small{color:#8a9791;font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.11em}.quiz-time strong{min-width:36px;color:#1b2523;font:700 24px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.quiz-body{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:0;overflow:hidden}.quiz-side{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:360px;overflow:hidden;padding:27px 24px 24px;background:radial-gradient(circle at 0% 8%,rgba(255,156,194,.72),transparent 45%),radial-gradient(circle at 100% 20%,rgba(210,179,255,.64),transparent 48%),radial-gradient(circle at 100% 100%,rgba(116,225,228,.55),transparent 46%),#edf8f3;border-right:1px solid #e8eee8}.quiz-side::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:13px 13px;mask-image:linear-gradient(135deg,#000,transparent 70%)}.quiz-side-label{position:relative;z-index:1;color:#384a47;font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.14em}.quiz-orbit{position:relative;z-index:1;align-self:center;display:grid;place-items:center;width:180px;height:180px;border:1px solid rgba(255,255,255,.82);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.1),0 0 0 36px rgba(255,255,255,.07),inset 0 0 30px rgba(255,255,255,.32)}.quiz-orbit::before,.quiz-orbit::after{content:"";position:absolute;inset:17px;border:1px solid rgba(255,255,255,.8);border-radius:50%}.quiz-orbit::after{inset:36px;border-color:rgba(255,255,255,.95)}.quiz-orbit-core{z-index:1;color:#1a2221;font-size:72px;line-height:1;transform:rotate(22.5deg);filter:drop-shadow(0 7px 10px rgba(77,106,100,.12))}.quiz-orbit-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 15px #fff}.quiz-orbit-dot.one{left:10px;top:76px}.quiz-orbit-dot.two{right:25px;top:19px}.quiz-orbit-dot.three{bottom:19px;right:30px}.quiz-side-bottom{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}.quiz-side-bottom span,.quiz-side-bottom small{color:#5b7672;font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.13em}.quiz-side-bottom strong{color:#1a2424;font:700 32px/.95 "Space Grotesk",Arial,sans-serif;letter-spacing:-.07em}.quiz-side-bottom small{margin-top:7px;font-size:8px}
+.quiz-display{min-height:0;overflow-y:auto;padding:clamp(23px,3vw,34px) clamp(24px,4vw,47px) 25px;background:radial-gradient(ellipse at 100% 0%,rgba(204,244,232,.15),transparent 44%),#fcfdfb}.quiz-status{display:flex;align-items:center;gap:9px;color:#4f7772;font:700 10px "Space Grotesk",Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}.quiz-status-light{width:7px;height:7px;border-radius:50%;background:#65d5ab;box-shadow:0 0 0 4px rgba(101,213,171,.13)}.quiz-status-right{margin-left:auto;color:#8a9b95;font-size:9px;white-space:nowrap}.quiz-display h2{max-width:570px;margin:17px 0 8px;color:#172222;font:600 clamp(28px,3.8vw,42px)/1.08 "Space Grotesk",Arial,sans-serif;letter-spacing:-.067em;text-wrap:balance}.quiz-display p{margin:0 0 22px;color:#75847d;font-size:13px;line-height:1.45}.quiz-answer-heading{display:flex;justify-content:space-between;margin-bottom:8px;color:#8a9891;font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.15em}
+.quiz-answers{display:grid;grid-template-columns:1fr;gap:8px}.quiz-answer{position:relative;display:grid;grid-template-columns:37px minmax(0,1fr) 22px;align-items:center;gap:13px;min-height:58px;padding:8px 14px;border:1px solid #e4ebe6;border-radius:9px;background:#fff;color:#1d2b29;text-align:left;box-shadow:0 2px 6px rgba(29,60,51,.035);transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}.quiz-answer:hover,.quiz-answer:focus-visible{transform:translateX(4px);border-color:#9bd9ce;background:#f8fffc;box-shadow:0 8px 20px rgba(56,130,113,.12)}.quiz-answer:focus-visible{outline:2px solid #66b9a8;outline-offset:2px}.quiz-answer:active{transform:translateX(4px) scale(.99)}.quiz-answer span:first-child{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e2ebe6;border-radius:6px;color:#758d84;background:#f7faf7;font:700 11px "Space Grotesk",Arial,sans-serif;letter-spacing:.04em}.quiz-answer strong{font:600 clamp(14px,1.8vw,17px)/1.2 "Space Grotesk",Arial,sans-serif;letter-spacing:-.025em}.quiz-answer span:last-child{justify-self:end;color:#8aaca3;font-size:19px}.quiz-answer.wrong,.quiz-answer.wrong:hover{opacity:.55;transform:none;border-color:#eecaca;background:#fcf6f5;box-shadow:none;cursor:default}.quiz-answer.wrong span:first-child{color:#c77d7d;background:#fcecec}.quiz-answer.correct{border-color:#6bcfaa;background:#effcf5;box-shadow:0 0 0 3px rgba(114,222,172,.15)}.quiz-answer.correct span:first-child{color:#fff;background:#4fc58e;border-color:#4fc58e}
+.quiz-feedback{min-height:19px;margin-top:12px;color:#7a9189;font:600 10px/1.5 "Space Grotesk",Arial,sans-serif;letter-spacing:.025em}.quiz-feedback[data-state="wrong"]{color:#b57171}.quiz-feedback[data-state="correct"]{color:#348a69}.quiz-station-base{display:flex;justify-content:space-between;gap:15px;min-height:38px;align-items:center;padding:0 28px;border-top:1px solid #e8ede9;color:#9aa8a0;background:#f9fbf9;font:700 9px "Space Grotesk",Arial,sans-serif;letter-spacing:.12em}.quiz-floor{position:absolute;z-index:-1;left:50%;bottom:-70px;width:min(960px,100vw);height:150px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(92,185,173,.19),transparent 67%);filter:blur(20px)}.quiz-screen.unlocked .quiz-station{box-shadow:0 0 0 1px rgba(53,181,125,.3),0 20px 80px rgba(56,168,122,.24)}
+@keyframes terminalArrive{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:1000px){.quiz-body{grid-template-columns:180px minmax(0,1fr)}.quiz-side{padding:22px 18px}.quiz-orbit{width:135px;height:135px}.quiz-orbit-core{font-size:60px}}
+@media(max-width:700px){.quiz-screen{justify-content:center}.quiz-station{width:100%;max-height:76dvh;border-radius:18px}.quiz-station-top{min-height:54px;padding:0 17px}.quiz-brand{font-size:16px}.quiz-brand svg{width:22px;height:22px}.quiz-top-right{gap:10px}.quiz-top-right>#quizNumber{font-size:8px}.quiz-time{padding-left:10px}.quiz-time small{display:none}.quiz-time strong{font-size:20px}.quiz-body{grid-template-columns:1fr}.quiz-side{display:none}.quiz-display{padding:21px 20px 19px}.quiz-display h2{font-size:clamp(26px,7vw,37px)}.quiz-station-base{min-height:31px;padding:0 17px;font-size:7px}}
+@media(max-width:450px){.quiz-screen{padding:0 9px 13px}.quiz-station{max-height:73dvh}.quiz-top-right>#quizNumber{max-width:68px;line-height:1.2;text-align:right}.quiz-display{padding:17px 15px}.quiz-status-right{font-size:8px}.quiz-display h2{margin:12px 0 6px;font-size:clamp(24px,7vw,30px)}.quiz-display p{font-size:12px;margin-bottom:14px}.quiz-answer{min-height:48px;gap:8px;padding:6px 10px}.quiz-answer span:first-child{width:28px;height:28px}.quiz-answer strong{font-size:13px}.quiz-station-base span:first-child{display:none}.quiz-station-base span:last-child{margin-left:auto}}
+@media(max-height:650px) and (min-width:701px){.quiz-station{max-height:82dvh}.quiz-station-top{min-height:52px}.quiz-side{min-height:305px}.quiz-display{padding-top:18px;padding-bottom:15px}.quiz-display h2{margin:10px 0 6px;font-size:32px}.quiz-display p{margin-bottom:13px}.quiz-answer{min-height:48px}.quiz-station-base{min-height:30px}}
+@media(prefers-reduced-motion:reduce){.quiz-station{animation:none}.quiz-answer{transition:none}}
+/* Scores can grow indefinitely; keep their columns legible on small screens. */
+.leaderboard li .score{color:#1a3b33;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.result-stats{gap:4px}.result-stats strong{font-size:clamp(15px,4vw,22px)}.hud-stat strong{font-variant-numeric:tabular-nums}}
+@media(max-width:380px){.hud{padding:10px 8px;gap:4px}.hud-stat strong{font-size:18px}.hud-rule{height:28px}}
+
+/* A quiet question card keeps the road visible while the run is paused. */
+.quiz-screen{display:grid;place-items:center;justify-content:center;align-content:center;padding:20px;background:rgba(229,240,240,.3);backdrop-filter:blur(13px)}
+.quiz-station{width:min(560px,100%);max-height:calc(100dvh - 40px);border:1px solid rgba(255,255,255,.92);border-radius:16px;background:#fbfdfc;box-shadow:0 24px 70px rgba(37,66,72,.19),0 1px 5px rgba(37,66,72,.08)}
+.quiz-station::before{height:2px}
+.quiz-station-top{min-height:66px;padding:0 30px;background:rgba(255,255,255,.7);border-bottom:1px solid #e8efec}
+.quiz-brand{font-size:17px;gap:10px}.quiz-brand svg{width:24px;height:24px}
+.quiz-station-top>#quizNumber{color:#697e78;font:700 11px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:.13em;font-variant-numeric:tabular-nums}
+.quiz-body{display:block;min-height:0}
+.quiz-display{padding:32px 32px 27px;background:transparent;overflow-y:auto}
+.quiz-kicker{margin-bottom:13px;color:#64877d;font:700 10px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:.16em}
+.quiz-display h2{max-width:480px;margin:0 0 25px;color:#192725;font:600 clamp(28px,4vw,36px)/1.13 "Space Grotesk",Arial,sans-serif;letter-spacing:-.055em;text-wrap:balance}
+.quiz-answers{gap:9px}
+.quiz-answer{grid-template-columns:32px minmax(0,1fr);gap:13px;min-height:62px;padding:10px 16px;border:1px solid #dfe9e5;border-radius:10px;background:#fff;box-shadow:none;transition:border-color .18s,background .18s,box-shadow .18s}
+.quiz-answer:hover,.quiz-answer:focus-visible{transform:none;border-color:#94cfc0;background:#f7fcfa;box-shadow:0 4px 14px rgba(43,102,88,.08)}
+.quiz-answer:active{transform:none;background:#eef9f4}
+.quiz-answer span:first-child,.quiz-answer span:last-child{display:block;width:auto;height:auto;border:0;border-radius:0;background:transparent;color:#8da39b;font:700 11px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:.08em}
+.quiz-answer strong{font:600 16px/1.2 "Space Grotesk",Arial,sans-serif;letter-spacing:-.025em}
+.quiz-answer.wrong,.quiz-answer.wrong:hover{opacity:.55;background:#fff;border-color:#e4e9e7}
+.quiz-answer.wrong span:first-child{color:#bd8b8b;background:transparent;border:0}
+.quiz-answer.correct{background:#f0faf5;border-color:#8ad6b5;box-shadow:none}
+.quiz-answer.correct span:first-child{color:#318c62;background:transparent;border:0}
+.quiz-feedback{min-height:18px;margin-top:16px;color:#657f75;font:600 12px/1.4 "DM Sans",Arial,sans-serif;letter-spacing:0}
+@media(max-width:700px){.quiz-screen{padding:16px}.quiz-station{width:100%;max-height:calc(100dvh - 32px);border-radius:14px}.quiz-station-top{min-height:60px;padding:0 23px}.quiz-display{padding:27px 23px 24px}.quiz-display h2{font-size:clamp(26px,6.6vw,33px);margin-bottom:23px}.quiz-answer{min-height:59px}.quiz-answer strong{font-size:15px}}
+@media(max-width:450px){.quiz-screen{padding:12px}.quiz-station{max-height:calc(100dvh - 24px)}.quiz-station-top{min-height:56px;padding:0 19px}.quiz-display{padding:24px 19px 21px}.quiz-display h2{font-size:clamp(25px,7vw,30px)}.quiz-answer{min-height:56px;padding:9px 13px}.quiz-answer strong{font-size:14px}}
+
+.zipline-prompt, .grip-hud {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid #ffffffcd;
+  border-radius: 16px;
+  color: #1c3039;
+  background: #f7fbfbea;
+  box-shadow: 0 14px 34px #19334330;
+  backdrop-filter: blur(12px);
+}
+.zipline-prompt {
+  bottom: clamp(64px, 13dvh, 134px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 11px 12px 11px 15px;
+  border-left: 4px solid #e8ae46;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.zipline-prompt[data-ready="true"] { border-left-color: #279b65; background: #ebfaf3f5; }
+.zipline-prompt > div, .grip-instruction { display: grid; gap: 3px; }
+.zipline-prompt strong, .grip-instruction > strong { font: 700 .95rem/1.1 "Space Grotesk", Arial, sans-serif; }
+.zipline-prompt span, .grip-instruction > span { color: #49636e; font-size: .76rem; }
+.zipline-prompt kbd, .grip-instruction kbd {
+  display: inline-block;
+  padding: 4px 6px;
+  border: 1px solid #a5bec3;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #fff;
+  color: #203842;
+  font: 700 .70rem "Space Grotesk", Arial, sans-serif;
+}
+.grip-hud {
+  right: clamp(14px, 4.7vw, 74px);
+  bottom: clamp(68px, 13dvh, 134px);
+  padding: 10px 14px 10px 10px;
+}
+.grip-meter {
+  --grip: 74%;
+  --fill: #29a682;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background:
+    conic-gradient(from -90deg, var(--fill) 0 var(--grip), transparent var(--grip) 100%),
+    conic-gradient(from -90deg, #ef9a9e 0 23%, #d7e6e9 23% 100%);
+}
+.grip-meter[data-danger="true"] { --fill: #d6404e; }
+.grip-meter::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 50%;
+  transform-origin: 50% 100%;
+  transform: rotate(-61.2deg);
+  background: linear-gradient(#ad2437 7px, transparent 7px);
+}
+.grip-meter > div {
+  position: absolute;
+  inset: 6px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: inherit;
+  background: #f9fdfd;
+}
+.grip-meter strong {
+  font: 700 1.48rem/.96 "Space Grotesk", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.07em;
+}
+.grip-meter span { color: #49636e; font: 700 .54rem/1.5 "Space Grotesk", Arial, sans-serif; letter-spacing: .13em; }
+.grip-meter[data-danger="true"] strong { color: #ad2935; }
+.grip-instruction button {
+  justify-self: start;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 10px;
+  color: #fff;
+  background: #264653;
+  font: 650 .72rem "DM Sans", Arial, sans-serif;
+  touch-action: manipulation;
+}
+.grip-instruction button:active { background: #396677; }
+.zipline-prompt .zip-touch, .grip-instruction .zip-touch { display: none; }
+@media (pointer: coarse) {
+  .zipline-prompt, .grip-hud { bottom: max(106px, calc(env(safe-area-inset-bottom) + 95px)); }
+  .grip-hud { right: auto; left: 50%; min-width: max-content; transform: translateX(-50%); }
+  .grip-instruction button { min-height: 38px; }
+  .zipline-prompt .zip-key, .grip-instruction .zip-key { display: none; }
+  .zipline-prompt .zip-touch, .grip-instruction .zip-touch { display: block; }
+}

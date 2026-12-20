@@ -1,0 +1,20 @@
+{
+  "name": "startik-runner",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs --dist",
+    "test": "node --test",
+    "verify": "node tests/verify-build.cjs . dist",
+    "check": "npm run build && npm test && npm run verify"
+  },
+  "dependencies": {
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
